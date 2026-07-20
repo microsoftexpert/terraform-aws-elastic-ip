@@ -36,14 +36,14 @@ Whether it's a star, a professional connection, or a coffee, every gesture helps
 
 ## 🗺️ Where this fits in the family
 
-`tf-mod-aws-elastic-ip` is a **networking foundation** — it consumes nothing required (it stands alone as an address allocator) and is consumed by anything that needs a static public IPv4 anchor.
+`terraform-aws-elastic-ip` is a **networking foundation** — it consumes nothing required (it stands alone as an address allocator) and is consumed by anything that needs a static public IPv4 anchor.
 
 ```mermaid
 flowchart LR
- eip["tf-mod-aws-elastic-ip<br/>(THIS MODULE)"]
+ eip["terraform-aws-elastic-ip<br/>(THIS MODULE)"]
  nat["aws_nat_gateway<br/>NAT egress"]
- lb["tf-mod-aws-lb<br/>NLB static ingress"]
- dns["tf-mod-aws-route53-zone<br/>A record"]
+ lb["terraform-aws-lb<br/>NLB static ingress"]
+ dns["terraform-aws-route53-zone<br/>A record"]
 
  eip -->|"allocation_id"| nat
  eip -->|"allocation_id"| lb
@@ -52,7 +52,7 @@ flowchart LR
  style eip fill:#FF9900,color:#fff,stroke:#cc7a00,stroke-width:2px
 ```
 
-This module **consumes** nothing required from other `tf-mod-*` modules (optional `instance` / `network_interface` association targets are external resource ids); it **emits** `allocation_id` and `public_ip` for NAT gateways, load balancers, and DNS — see [Typical wiring](#-typical-wiring).
+This module **consumes** nothing required from other `terraform-*` modules (optional `instance` / `network_interface` association targets are external resource ids); it **emits** `allocation_id` and `public_ip` for NAT gateways, load balancers, and DNS — see [Typical wiring](#-typical-wiring).
 
 ---
 
@@ -62,7 +62,7 @@ One keystone resource — allocation source and instance/ENI association are bot
 
 ```mermaid
 flowchart TD
- subgraph mod["tf-mod-aws-elastic-ip"]
+ subgraph mod["terraform-aws-elastic-ip"]
  THIS["aws_eip.this<br/>(keystone)<br/>allocation source + optional association"]
  end
 
@@ -78,7 +78,7 @@ flowchart TD
 ## 📁 Module Structure
 
 ```
-tf-mod-aws-elastic-ip/
+terraform-aws-elastic-ip/
 ├── providers.tf # terraform >= 1.12, aws >= 6.0 < 7.0 (no provider{} block)
 ├── variables.tf # domain, allocation source, association, tags, timeouts
 ├── main.tf # aws_eip.this
@@ -95,7 +95,7 @@ Smallest working call — allocate a standard, unassociated VPC EIP:
 
 ```hcl
 module "nat_eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
 
   tags = {
     Environment = "prod"
@@ -212,7 +212,7 @@ Least-privilege actions the executing Terraform identity needs. Scope to resourc
 
 ```hcl
 module "eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
 }
 ```
 </details>
@@ -222,7 +222,7 @@ module "eip" {
 
 ```hcl
 module "eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
 
   tags = {
     Environment = "prod"
@@ -238,13 +238,13 @@ module "eip" {
 <details>
 <summary><b>3 · Encryption / customer-managed KMS — N/A for this resource</b></summary>
 
-An Elastic IP is a public IPv4 address with **no data plane and no encryption surface**, so this module exposes **no `kms_key_arn` variable** — there is nothing to encrypt at rest. (The secure-by-default KMS pattern applies to stateful/data-bearing modules such as `tf-mod-aws-s3-bucket`, `tf-mod-aws-rds`, and `tf-mod-aws-kms`.) The secure posture this module enforces is **structural**: VPC domain, unassociated by default, Amazon-provided source. See **Design Principles** below.
+An Elastic IP is a public IPv4 address with **no data plane and no encryption surface**, so this module exposes **no `kms_key_arn` variable** — there is nothing to encrypt at rest. (The secure-by-default KMS pattern applies to stateful/data-bearing modules such as `terraform-aws-s3-bucket`, `terraform-aws-rds`, and `terraform-aws-kms`.) The secure posture this module enforces is **structural**: VPC domain, unassociated by default, Amazon-provided source. See **Design Principles** below.
 
 ```hcl
 # No kms_key_arn here — intentionally. Encrypt the workload BEHIND the address
 # (e.g. TLS on the listener / instance), not the address itself.
 module "eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
   tags   = { Environment = "prod" }
 }
 ```
@@ -255,7 +255,7 @@ module "eip" {
 
 ```hcl
 module "eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
 
   instance = aws_instance.bastion.id
   tags     = { Name = "bastion-eip" }
@@ -268,7 +268,7 @@ module "eip" {
 
 ```hcl
 module "eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
 
   network_interface = aws_network_interface.public.id
   tags              = { Name = "appliance-public-eip" }
@@ -283,7 +283,7 @@ module "eip" {
 
 ```hcl
 module "eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
 
   network_interface         = aws_network_interface.public.id
   associate_with_private_ip = "10.0.1.25"
@@ -298,7 +298,7 @@ module "eip" {
 
 ```hcl
 module "nat_eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
   tags   = { Name = "nat-eip-az-a" }
 }
 
@@ -314,7 +314,7 @@ resource "aws_nat_gateway" "this" {
 
 ```hcl
 module "eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
 
   address = "203.0.113.17" # FORCE-NEW; from a provisioned BYOIP CIDR
   tags    = { Name = "byoip-fixed" }
@@ -327,7 +327,7 @@ module "eip" {
 
 ```hcl
 module "eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
 
   public_ipv4_pool = "ipv4pool-ec2-0a1b2c3d4e5f6a7b8" # FORCE-NEW
 }
@@ -341,7 +341,7 @@ module "eip" {
 
 ```hcl
 module "eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
 
   ipam_pool_id = "ipam-pool-0123456789abcdef0" # FORCE-NEW
   tags         = { Governance = "ipam" }
@@ -354,7 +354,7 @@ module "eip" {
 
 ```hcl
 module "eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
 
   customer_owned_ipv4_pool = "ipv4pool-coip-0a1b2c3d4e5f6a7b8" # FORCE-NEW
 }
@@ -366,7 +366,7 @@ module "eip" {
 
 ```hcl
 module "eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
 
   network_border_group = "us-west-2-lax-1" # FORCE-NEW
 }
@@ -378,7 +378,7 @@ module "eip" {
 
 ```hcl
 module "eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
 
   timeouts = {
     delete = "10m" # ride out a slow disassociation; AWS default is 3m
@@ -395,7 +395,7 @@ The secure structural default is **unassociated**. Associating directly at alloc
 ```hcl
 # EXCEPTION: address attaches to a target the moment it is allocated.
 module "eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
 
   instance = aws_instance.public_endpoint.id # opt-out of "unassociated by default"
   tags     = { Exception = "direct-association-approved" }
@@ -410,12 +410,12 @@ module "eip" {
 
 ```hcl
 module "vpc" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-vpc?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-vpc?ref=v1.0.0"
   #... vpc inputs...
 }
 
 module "nat_eip" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-elastic-ip?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-elastic-ip?ref=v1.0.0"
   tags   = { Name = "nat-eip-az-a", Environment = "prod" }
 }
 
@@ -434,7 +434,7 @@ resource "aws_route53_record" "egress_ip" {
 }
 ```
 
-> **No `kms_key_arn` wiring** — an EIP has no encryption surface. Wire `kms_key_arn` from `tf-mod-aws-kms` into the data-bearing modules behind the address (RDS, S3, EFS), not into the address itself.
+> **No `kms_key_arn` wiring** — an EIP has no encryption surface. Wire `kms_key_arn` from `terraform-aws-kms` into the data-bearing modules behind the address (RDS, S3, EFS), not into the address itself.
 </details>
 
 ---
@@ -503,7 +503,7 @@ Additional principles:
 ## 🚀 Runbook
 
 ```powershell
-cd C:\GitHubCode\newawsmodules\tf-mod-aws-elastic-ip
+cd C:\GitHubCode\newawsmodules\terraform-aws-elastic-ip
 
 terraform init -backend=false
 terraform validate
@@ -536,7 +536,7 @@ terraform fmt -check
 - [Terraform `aws_eip_association` resource](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/eip_association)
 - [AWS — Elastic IP addresses](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html)
 - [AWS — `AllocateAddress` API](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_AllocateAddress.html)
-- Sibling modules: `tf-mod-aws-vpc`, `tf-mod-aws-network-interface`, `tf-mod-aws-lb`, `tf-mod-aws-route53-zone`
+- Sibling modules: `terraform-aws-vpc`, `terraform-aws-network-interface`, `terraform-aws-lb`, `terraform-aws-route53-zone`
 
 ---
 

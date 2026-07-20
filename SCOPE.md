@@ -1,4 +1,4 @@
-# tf-mod-aws-elastic-ip — SCOPE
+# terraform-aws-elastic-ip — SCOPE
 
 Standalone module for a single Elastic IP — a static, region-scoped public IPv4
 address. It allocates the address (Amazon-provided by default, with optional
